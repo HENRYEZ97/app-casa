@@ -7,6 +7,7 @@ function getEnv () {
     return cleanEnv (process.env, {
         PORT: port ({ default: 4000 }),
         NODE_ENV: str(),
+        DATABASE_URL: str(),
     })
 }
 

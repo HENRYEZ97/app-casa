@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model leitura {
+  id             Int          @id @default(autoincrement())
+  reservatorioId String       @db.VarChar(190)
+  distanciaCm    Float
+  criadoEm       DateTime     @default(now())
+  reservatorio   reservatorio @relation(fields: [reservatorioId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "leitura_ibfk_1")
+
+  @@index([reservatorioId, criadoEm], map: "reservatorioId")
+}
+
+model reservatorio {
+  id               String    @id @db.VarChar(190)
+  nome             String    @db.VarChar(150)
+  capacidadeLitros Float
+  alertaEnviado    Boolean   @default(false)
+  ultimaLeituraEm  DateTime?
+  atualizadoEm DateTime @default(now()) @updatedAt
+  leitura          leitura[]
+}
+
+model tipoUsuario {
+  id      Int       @id @default(autoincrement())
+  nome    String    @unique(map: "nome") @db.VarChar(100)
+  usuario usuario[]
+}
+
+model usuario {
+  id            Int         @id @default(autoincrement())
+  nome          String      @db.VarChar(150)
+  email         String      @unique(map: "email") @db.VarChar(150)
+  senhaHash     String      @db.VarChar(150)
+  tipoUsuarioId Int
+  criadoEm      DateTime    @default(now())
+  atualizadoEm DateTime @default(now()) @updatedAt
+  tipoUsuario   tipoUsuario @relation(fields: [tipoUsuarioId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "usuario_ibfk_1")
+  
+  @@index([tipoUsuarioId], map: "tipoUsuarioId")
+}
